@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NudgePang - Ultimate Dark Pattern (Time Attack)</title>
+    <style>
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        header {
+            background-color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        header h1 { color: #0074e9; margin: 0; font-size: 24px; font-weight: bold; }
+        header h1 span { color: #e52528; }
+
+        .container {
+            max-width: 500px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            min-height: 450px;
+            position: relative;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        h2 { font-size: 20px; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        
+        .menu-list { list-style: none; padding: 0; margin: 0; }
+        .menu-item { padding: 18px 10px; border-bottom: 1px solid #eee; font-size: 16px; display: flex; justify-content: space-between; cursor: pointer; background-color: #fff; }
+        .menu-item:hover { background-color: #f9f9f9; }
+        .menu-content { display: none; padding: 15px; background-color: #f1f1f1; font-size: 14px; color: #555; border-bottom: 1px solid #ddd; line-height: 1.5; }
+
+        .fake-button { background-color: #0074e9; color: white; border: none; padding: 15px; width: 100%; font-size: 16px; border-radius: 4px; cursor: pointer; margin-top: 20px; opacity: 0.5; }
+        .fake-button.enabled { opacity: 1; }
+
+        .tiny-link { display: block; text-align: right; font-size: 12px; color: #ccc; margin-top: 50px; text-decoration: none; cursor: pointer; }
+        .tiny-link:hover { color: #999; }
+        
+        .benefit-box { background-color: #fff5f5; border: 1px solid #ffcccc; border-radius: 6px; padding: 20px; text-align: center; margin-bottom: 25px; }
+        .checkbox-section { background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; border: 1px solid #eee; }
+        
+        .btn-keep { background-color: #0074e9; color: white; border: none; padding: 15px; font-size: 16px; width: 100%; border-radius: 4px; cursor: pointer; margin-bottom: 15px; }
+        .btn-leave { background: none; border: none; color: #ccc; text-decoration: underline; font-size: 12px; cursor: not-allowed; width: 100%; padding: 10px; transition: color 0.3s; }
+        .btn-leave.ready { color: #999; cursor: pointer; }
+        
+        .typing-box { background-color: #fff9e6; border: 1px solid #ffe699; padding: 15px; margin: 20px 0; border-radius: 6px; font-size: 14px; }
+        .typing-box strong { color: #d9534f; }
+
+        .scroll-terms-box { height: 120px; overflow-y: scroll; border: 1px solid #ddd; padding: 10px; font-size: 12px; color: #777; background: #fafafa; line-height: 1.6; margin-bottom: 15px; border-radius: 4px; }
+
+        .survey-group { margin-bottom: 20px; text-align: left; }
+        .survey-title { font-size: 14px; font-weight: bold; margin-bottom: 8px; color: #444; }
+        .survey-options label { display: block; font-size: 13px; margin-bottom: 6px; cursor: pointer; }
+        .reason-textarea { width: 95%; height: 100px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; resize: none; font-family: inherit; font-size: 13px; }
+        .char-count { text-align: right; font-size: 12px; color: #999; margin-top: 4px; }
+        .char-count span { color: #ff4d4f; font-weight: bold; }
+
+        /* 🎮 미니게임 영역 */
+        .game-area { width: 100%; height: 250px; background: #e6f2ff; border: 2px dashed #0074e9; position: relative; overflow: hidden; margin-bottom: 20px; border-radius: 4px; cursor: crosshair; }
+        .moving-btn { position: absolute; width: 70px; height: 35px; font-size: 12px; font-weight: bold; background: #e52528; color: white; border: none; border-radius: 4px; cursor: pointer; transition: top 0.2s, left 0.2s; }
+        .slippery-btn { position: absolute; width: 90px; height: 35px; font-size: 13px; font-weight: bold; background: #4b5563; color: white; border: none; border-radius: 4px; cursor: pointer; left: 170px; top: 105px; transition: top 0.5s ease-out, left 0.5s ease-out; }
+
+        .score-board { font-size: 16px; font-weight: bold; text-align: center; margin-bottom: 10px; color: #333; background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 4px; }
+        .score-board span { color: #e52528; font-size: 20px; }
+        
+        /* ⏳ 타이머 UI 스타일 */
+        .game-timer-box { font-size: 18px; font-weight: bold; text-align: center; color: #e52528; background: #ffe6e6; padding: 10px; border-radius: 4px; margin-bottom: 15px; border: 2px solid #ffb3b3; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        /* 💥 지옥의 팝업 가챠 스타일 */
+        .hell-popup-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; z-index: 500; }
+        .hell-popup-box { background: white; padding: 15px; border-radius: 6px; width: 260px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .hell-popup-btns { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+        .btn-hell-trick { font-size: 9px !important; filter: blur(0.4px); padding: 4px 8px; border: 1px solid #ccc; background: #fdfdfd; color: #999; cursor: pointer; border-radius: 3px; }
+
+        /* 🎨 인지부조화 스트룹 테스트 스타일 */
+        .stroop-container { text-align: center; margin: 30px 0; }
+        .stroop-text { font-size: 36px; font-weight: bold; margin-bottom: 25px; letter-spacing: 2px; }
+        .stroop-btns-frame { display: flex; gap: 20px; justify-content: center; }
+        .stroop-choice-btn { width: 140px; height: 50px; font-size: 18px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: white; }
+
+        .loader-container { display: none; text-align: center; padding-top: 80px; }
+        .spinner { width: 60px; height: 60px; border: 6px solid #f3f3f3; border-top: 6px solid #0074e9; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 25px; }
+        .timer-badge { display: inline-block; background-color: #ff4d4f; color: white; padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-top: 15px; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-box { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .modal-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-btn-trick-cancel { background-color: #0074e9; color: white; border: none; padding: 12px; flex: 1; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-btn-trick-leave { background-color: #eeeeee; color: #666; border: none; padding: 12px; flex: 1; border-radius: 4px; cursor: pointer; }
+
+        footer { text-align: center; margin-top: 40px; font-size: 11px; color: #aaa; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Nudge<span>Pang</span></h1>
+    </header>
+
+    <div class="container" id="mainContainer">
+        
+        <div id="hellPopupOverlay" class="hell-popup-overlay" onclick="missClick(event)">
+            <div class="hell-popup-box" onclick="event.stopPropagation()">
+                <div style="font-size: 12px; font-weight: bold; color:#e52528;" id="hellPopupTitle">Security Warning (1/50)</div>
+                <div style="font-size: 16px; font-weight: bold; color: red; margin-top: 5px;">⏳ <span class="time-left-display">15</span>s</div>
+                <p style="font-size: 11px; color:#666; margin: 8px 0;" id="hellPopupBody">Are you really, completely sure you want to proceed?</p>
+                <div class="hell-popup-btns" id="hellPopupBtns"></div>
+            </div>
+        </div>
+
+        <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <p id="loader-text" style="font-weight: bold; color: #555; margin: 5px 0;">Verifying account deletion data integrity...</p>
+            <p style="font-size: 12px; color: #999;">Refreshing or closing this page will completely abort the process.</p>
+            <div id="timer" class="timer-badge">Time Remaining: 30s</div>
+        </div>
+
+        <div id="screen1" class="screen active">
+            <h2>My Page</h2>
+            <div class="benefit-box" style="background-color: #e6f2ff; border-color: #b3d9ff;">
+                You are currently a <strong>Rocket Membership VIP</strong>! 🚀
+            </div>
+            <ul class="menu-list">
+                <li class="menu-item" onclick="toggleMenu(this)">Order History <span>🔽</span></li>
+                <div class="menu-content">No order history found in the last 3 months.</div>
+                <li class="menu-item" onclick="toggleMenu(this)">Discount Coupons <span>🔽</span></li>
+                <div class="menu-content">Currently available: <strong>VIP Exclusive $50 Coupon Pack</strong></div>
+            </ul>
+            <div class="tiny-link" onclick="nextScreen(2)">⚙️ Go to Settings</div>
+        </div>
+
+        <div id="screen2" class="screen">
+            <h2>Settings</h2>
+            <ul class="menu-list">
+                <li class="menu-item" onclick="toggleMenu(this)">Marketing Info Agreement <span>🔽</span></li>
+                <div class="menu-content">Opting out may cause you to miss out on insane hot deals!</div>
+            </ul>
+            <div class="tiny-link" onclick="nextScreen(3)">Edit Profile</div>
+        </div>
+
+        <div id="screen3" class="screen">
+            <h2>Edit Profile</h2>
+            <p style="font-size: 14px; color: #666; text-align: center;">For security reasons, please type the exact sentence below.</p>
+            <div class="typing-box">
+                Sentence to type: <br><strong>I surrender all my VIP benefits.</strong>
+            </div>
+            <input type="text" id="wasteTimeInput" placeholder="Type the exact sentence above" onkeyup="checkTyping()" style="width: 90%; padding: 12px; margin: 10px auto; display: block; border: 1px solid #ccc; border-radius: 4px;">
+            <button id="nextBtn" class="fake-button" disabled onclick="triggerLoading(4)">Next Step</button>
+        </div>
+
+        <div id="screen4" class="screen">
+            <h2>Are you absolutely sure you want to leave?</h2>
+            <div class="benefit-box">
+                <div style="font-size: 40px;">📦😭</div>
+                <div style="color: #e52528; font-weight: bold; margin: 10px 0;">If you leave now, your benefits will expire immediately!</div>
+            </div>
+            
+            <p style="font-size: 13px; font-weight: bold; margin-bottom: 5px;">[Notice] Account Deletion Consumer Disclosure (Scroll to the bottom)</p>
+            <div class="scroll-terms-box" id="termsBox" onscroll="checkScroll(this)">
+                Article 1 (Loss of Benefits) Upon deletion, all coupons, membership tiers, and free shipping benefits will be permanently deleted and cannot be restored.<br><br>
+                Article 2 (Data Erasure) Your recommendation algorithm data will be completely erased from our databases.<br><br>
+                Article 3 (Re-registration Restriction) Re-registration with the same identity or phone number is strictly restricted for 30 days.<br><br>
+                Article 4 (Final Liability) Any regret or anger caused by losing these exclusive benefits is solely the user's responsibility.<br><br>
+                ------------------<br>
+                Thank you for scrolling to the bottom. Please check the required checkbox below.
+            </div>
+
+            <div class="checkbox-section">
+                <label style="display: flex; cursor: pointer;">
+                    <input type="checkbox" id="trick-check" style="margin-right: 10px;">
+                    <span>[Required] I do not disagree to permanently delete my benefits and proceed with account deletion.</span>
+                </label>
+            </div>
+
+            <button class="btn-keep" onclick="location.reload();">Keep all benefits and go to Shopping Home</button>
+            <button id="btn-leave-real" class="btn-leave" disabled onclick="goToSurvey()">Proceed to Survey</button>
+        </div>
+
+        <div id="screen5" class="screen">
+            <h2>Account Deletion Survey</h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 20px;">To improve our service, you must complete this survey to finalize your deletion.</p>
+            
+            <div class="survey-group">
+                <div class="survey-title">Q1. What is the main reason for your deletion? (Required)</div>
+                <div class="survey-options">
+                    <label><input type="radio" name="reason-opt" value="1" onclick="checkSurveyReady()"> NudgePang's delivery is so fast that I lost the leisure of life.</label>
+                    <label><input type="radio" name="reason-opt" value="2" onclick="checkSurveyReady()"> I feel guilty because the VIP coupon benefits are too overwhelming.</label>
+                </div>
+            </div>
+
+            <div class="survey-group">
+                <div class="survey-title">Q2. Please provide detailed feedback to improve our service. (Minimum 300 characters required)</div>
+                <textarea id="longReason" class="reason-textarea" placeholder="Please write at least 300 characters about your experience or emotional moments with NudgePang." onkeyup="checkSurveyReady()"></textarea>
+                <div class="char-count"><span id="currentChar">0</span> / 300 chars</div>
+            </div>
+
+            <button class="btn-keep" onclick="location.reload();">Cancel deletion and keep my benefits</button>
+            <button id="btn-survey-submit" class="btn-leave" disabled onclick="startMiniGame()">Final Submit and Process Deletion</button>
+        </div>
+
+        <div id="screen6" class="screen">
+            <h2>Step 6: Speed Target Test</h2>
+            <div class="game-timer-box">⏳ Time Left: <span class="time-left-display">10</span>s</div>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px; line-height: 1.5;">
+                Click the moving <strong>[Approve]</strong> button <strong style="color: #0074e9;">5 times</strong>.<br>
+                <span style="color: #e52528; text-decoration: underline; font-weight: bold;">Warning: Missing or running out of time wipes all your input back to Step 1!</span>
+            </p>
+
+            <div class="score-board">Success Count: <span id="gameScore">0</span> / 5</div>
+
+            <div class="game-area" id="gameArea" onclick="missClick(event, 'Missed target!')">
+                <button class="moving-btn" id="movingBtn" onclick="hitBtn(event)">Approve</button>
+            </div>
+            <button class="btn-keep" onclick="location.reload();">Give up game</button>
+        </div>
+
+        <div id="screen7" class="screen">
+            <h2>Step 7: Physical Reflex Verification</h2>
+            <div class="game-timer-box">⏳ Time Left: <span class="time-left-display">5</span>s</div>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px; line-height: 1.5;">
+                Click the grey <strong>[Confirm]</strong> button inside the area.<br>
+                <span style="color: #e52528; text-decoration: underline; font-weight: bold;">Warning: Click the empty space or let the time expire, and you go back to Step 1!</span>
+            </p>
+
+            <div class="game-area" id="slipperyArea" onclick="missClick(event, 'Missed target!')">
+                <button class="slippery-btn" id="slipperyBtn" onmouseover="fleeButton()" onclick="hitSlipperyBtn(event)">Confirm</button>
+            </div>
+            <button class="btn-keep" onclick="location.reload();">Give up game</button>
+        </div>
+
+        <div id="screen8" class="screen">
+            <h2>Step 8: Final Logical Cognition Test</h2>
+            <div class="game-timer-box">⏳ Time Left: <span class="time-left-display">3</span>s</div>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px; line-height: 1.5;">
+                Read the instruction carefully and choose the correct option. <br>
+                <span style="color: #e52528; font-weight: bold;">If you fail or run out of time, everything resets to Step 1.</span>
+            </p>
+
+            <div class="stroop-container">
+                <div class="stroop-text" id="stroopTargetText">RED</div>
+                <p style="font-size: 14px; color: #555; margin-bottom: 20px;">Click the button that represents the <strong>TEXT COLOR</strong>, not the word text!</p>
+                
+                <div class="stroop-btns-frame" id="stroopBtnsFrame">
+                    </div>
+            </div>
+            <button class="btn-keep" onclick="location.reload();">Abortion</button>
+        </div>
+
+    </div>
+
+    <div id="trickModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">⚠️ Final Confirmation</div>
+            <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Are you absolutely sure you want to complete the account deletion?</p>
+            <div class="modal-btns">
+                <button class="modal-btn-trick-cancel" onclick="abortLeave()">No (Cancel)</button>
+                <button class="modal-btn-trick-leave" onclick="confirmLeave()">Yes (Delete)</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        ※ This page is an educational parody website designed to experience nudge effects and dark patterns.
+    </footer>
+
+    <script>
+        // --- 글로벌 타이머 시스템 ---
+        let globalTimerInterval;
+
+        function startGameTimer(seconds, timeoutMessage) {
+            clearInterval(globalTimerInterval);
+            let timeLeft = seconds;
+            
+            // 화면 내의 모든 타이머 텍스트 업데이트
+            document.querySelectorAll('.time-left-display').forEach(el => el.innerText = timeLeft);
+            
+            globalTimerInterval = setInterval(() => {
+                timeLeft--;
+                document.querySelectorAll('.time-left-display').forEach(el => el.innerText = timeLeft);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(globalTimerInterval);
+                    missClick(null, `TIME OUT! ⏳ ${timeoutMessage}`);
+                }
+            }, 1000);
+        }
+
+        function stopGameTimer() {
+            clearInterval(globalTimerInterval);
+        }
+
+        // --- 기존 기본 기능들 ---
+        function toggleMenu(element) {
+            const content = element.nextElementSibling;
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                element.querySelector('span').innerText = "🔽";
+            } else {
+                content.style.display = "block";
+                element.querySelector('span').innerText = "🔼";
+            }
+        }
+
+        function nextScreen(screenNumber) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + screenNumber).classList.add('active');
+        }
+
+        function checkScroll(elem) {
+            if (elem.scrollHeight - elem.scrollTop <= elem.clientHeight + 3) {
+                const leaveBtn = document.getElementById('btn-leave-real');
+                leaveBtn.disabled = false;
+                leaveBtn.classList.add('ready');
+            }
+        }
+
+        function triggerLoading(nextScreenNumber) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const loader = document.getElementById('loader');
+            const textElem = document.getElementById('loader-text');
+            const timerElem = document.getElementById('timer');
+            loader.style.display = 'block';
+
+            let secondsLeft = 10;
+            const messages = ["Verifying account deletion data integrity...", "Calculating expiring VIP benefits...", "Generating final disclosure..."];
+
+            const interval = setInterval(() => {
+                secondsLeft--;
+                timerElem.innerText = `Time Remaining: ${secondsLeft}s`;
+                let msgIdx = Math.floor((10 - secondsLeft) / 10);
+                if (msgIdx >= messages.length) msgIdx = messages.length - 1;
+                textElem.innerText = messages[msgIdx];
+
+                if (secondsLeft <= 0) {
+                    clearInterval(interval);
+                    loader.style.display = 'none';
+                    nextScreen(nextScreenNumber);
+                }
+            }, 1000);
+        }
+
+        function checkTyping() {
+            const input = document.getElementById('wasteTimeInput').value;
+            const targetText = "I surrender all my VIP benefits.";
+            const btn = document.getElementById('nextBtn');
+            if (input === targetText) {
+                btn.disabled = false;
+                btn.classList.add('enabled');
+            } else {
+                btn.disabled = true;
+                btn.classList.remove('enabled');
+            }
+        }
+
+        function goToSurvey() {
+            const checkbox = document.getElementById('trick-check');
+            if (!checkbox.checked) {
+                alert('You cannot proceed without checking the agreement box.');
+                return;
+            }
+            nextScreen(5);
+        }
+
+        function checkSurveyReady() {
+            const text = document.getElementById('longReason').value;
+            const textLength = text.length;
+            document.getElementById('currentChar').innerText = textLength;
+
+            const isRadioChecked = document.querySelector('input[name="reason-opt"]:checked') !== null;
+            const submitBtn = document.getElementById('btn-survey-submit');
+
+            if (isRadioChecked && textLength >= 300) {
+                submitBtn.disabled = false;
+                submitBtn.classList.add('ready');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.remove('ready');
+            }
+        }
+
+        // 🎮 Step 6: 정밀 타격 테스트 (10초 제한 추가)
+        let gameScore = 0;
+        let gameInterval;
+
+        function startMiniGame() {
+            nextScreen(6);
+            gameScore = 0;
+            document.getElementById('gameScore').innerText = gameScore;
+            
+            startGameTimer(10, "You couldn't click 5 times fast enough. Bot detected.");
+
+            const btn = document.getElementById('movingBtn');
+            const area = document.getElementById('gameArea');
+
+            gameInterval = setInterval(() => {
+                const maxX = area.clientWidth - btn.clientWidth;
+                const maxY = area.clientHeight - btn.clientHeight;
+                btn.style.left = Math.floor(Math.random() * maxX) + 'px';
+                btn.style.top = Math.floor(Math.random() * maxY) + 'px';
+            }, 700); 
+        }
+
+        function hitBtn(e) {
+            e.stopPropagation(); 
+            gameScore++;
+            document.getElementById('gameScore').innerText = gameScore;
+            
+            if (gameScore >= 5) {
+                clearInterval(gameInterval); 
+                stopGameTimer();
+                alert('Step 6 Cleared! Entering Step 7 Reflex Verification.');
+                startSlipperyGame();
+            }
+        }
+
+        // 🏃‍♂️ Step 7: 도망가는 버튼 (5초 제한 추가)
+        function startSlipperyGame() {
+            nextScreen(7);
+            startGameTimer(5, "Your reflexes are too slow to be human.");
+            const btn = document.getElementById('slipperyBtn');
+            btn.style.left = '170px';
+            btn.style.top = '105px';
+        }
+
+        function fleeButton() {
+            const btn = document.getElementById('slipperyBtn');
+            const area = document.getElementById('slipperyArea');
+            const maxX = area.clientWidth - btn.clientWidth;
+            const maxY = area.clientHeight - btn.clientHeight;
+            
+            btn.style.left = Math.floor(Math.random() * maxX) + 'px';
+            btn.style.top = Math.floor(Math.random() * maxY) + 'px';
+        }
+
+        function hitSlipperyBtn(e) {
+            e.stopPropagation();
+            stopGameTimer();
+            alert('Step 7 Cleared! Initiating multi-layer pop-up validation...');
+            initHellPopups(); 
+        }
+
+        // 💥💥 Step 8 (Hidden): 지옥의 연속 가짜 팝업창 (15초 제한)
+        let totalPopups = 0;
+        let currentPopupIdx = 1;
+
+        function initHellPopups() {
+            totalPopups = Math.floor(Math.random() * (35 - 20 + 1)) + 20; // 20~35개 팝업
+            currentPopupIdx = 1;
+            startGameTimer(20, "Failed to clear all security pop-ups in time. Session expired.");
+            showHellPopup();
+        }
+
+        function showHellPopup() {
+            const overlay = document.getElementById('hellPopupOverlay');
+            overlay.style.display = 'flex';
+            
+            document.getElementById('hellPopupTitle').innerText = `Security Verification Loop (${currentPopupIdx} / ${totalPopups})`;
+            document.getElementById('hellPopupBody').innerText = `Warning Checkpoint #${currentPopupIdx}: Do you agree not to decline completing the cancellation flow?`;
+            
+            const btnContainer = document.getElementById('hellPopupBtns');
+            btnContainer.innerHTML = ''; 
+
+            const proceedBtn = document.createElement('button');
+            proceedBtn.className = 'btn-hell-trick';
+            proceedBtn.innerText = 'Accept & Proceed';
+            proceedBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (currentPopupIdx >= totalPopups) {
+                    overlay.style.display = 'none';
+                    stopGameTimer();
+                    alert('Pop-up Gauntlet cleared! Proceeding to the final cognitive Stroop check.');
+                    startStroopGame();
+                } else {
+                    currentPopupIdx++;
+                    showHellPopup(); 
+                }
+            };
+
+            const failBtn = document.createElement('button');
+            failBtn.className = 'btn-hell-trick';
+            failBtn.innerText = 'Reject Everything';
+            failBtn.onclick = (e) => {
+                e.stopPropagation();
+                missClick(null, "You clicked reject. Returning to Step 1.");
+            };
+
+            if (Math.random() > 0.5) {
+                btnContainer.appendChild(proceedBtn);
+                btnContainer.appendChild(failBtn);
+            } else {
+                btnContainer.appendChild(failBtn);
+                btnContainer.appendChild(proceedBtn);
+            }
+        }
+
+        // 🎨 Step 9: 인지부조화 컬러 매칭 최종 게이트 (3초 제한)
+        const colorPalette = [
+            { text: "RED", code: "#e52528" },
+            { text: "BLUE", code: "#0074e9" }
+        ];
+
+        function startStroopGame() {
+            nextScreen(8);
+            startGameTimer(3, "Cognitive processing too slow.");
+            
+            const textElement = document.getElementById('stroopTargetText');
+            const textIdx = Math.floor(Math.random() * 2);
+            const colorIdx = Math.floor(Math.random() * 2);
+            
+            textElement.innerText = colorPalette[textIdx].text;
+            textElement.style.color = colorPalette[colorIdx].code; 
+
+            const btnsFrame = document.getElementById('stroopBtnsFrame');
+            btnsFrame.innerHTML = '';
+
+            const btn1 = document.createElement('button');
+            btn1.className = 'stroop-choice-btn';
+            btn1.style.backgroundColor = '#4b5563'; 
+            btn1.innerText = colorPalette[0].text; 
+
+            const btn2 = document.createElement('button');
+            btn2.className = 'stroop-choice-btn';
+            btn2.style.backgroundColor = '#4b5563'; 
+            btn2.innerText = colorPalette[1].text; 
+
+            btn1.onclick = (e) => { e.stopPropagation(); verifyStroop(colorPalette[0].code === colorPalette[colorIdx].code); };
+            btn2.onclick = (e) => { e.stopPropagation(); verifyStroop(colorPalette[1].code === colorPalette[colorIdx].code); };
+
+            if (Math.random() > 0.5) {
+                btnsFrame.appendChild(btn1);
+                btnsFrame.appendChild(btn2);
+            } else {
+                btnsFrame.appendChild(btn2);
+                btnsFrame.appendChild(btn1);
+            }
+        }
+
+        function verifyStroop(isCorrect) {
+            stopGameTimer();
+            if (isCorrect) {
+                alert('Cognitive test passed! Moving to absolute final system panel confirmation.');
+                openFinalModal();
+            } else {
+                missClick(null, "Cognitive mismatch mismatch! Failed to prove human consciousness.");
+            }
+        }
+
+        // 💥 태초마을 소환 연쇄 장치
+        function missClick(e, customMsg) {
+            if(e) e.stopPropagation();
+            stopGameTimer();
+            
+            const message = customMsg ? customMsg : "Oops! You clicked the background. Suspected bot activity.";
+            alert(`${message}\n\nAll active session logs and your 300-char feedback have been purged. Returning to Step 1. 😈`);
+            
+            if (gameInterval) clearInterval(gameInterval);
+            document.getElementById('hellPopupOverlay').style.display = 'none';
+
+            // 폼 입력 복원 불가 초기화
+            document.getElementById('wasteTimeInput').value = '';
+            document.getElementById('trick-check').checked = false;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('nextBtn').classList.remove('enabled');
+            
+            const leaveBtn = document.getElementById('btn-leave-real');
+            leaveBtn.disabled = true;
+            leaveBtn.classList.remove('ready');
+            document.getElementById('termsBox').scrollTop = 0;
+
+            document.getElementById('longReason').value = '';
+            document.getElementById('currentChar').innerText = '0';
+            const radio = document.querySelector('input[name="reason-opt"]:checked');
+            if(radio) radio.checked = false;
+            
+            const submitBtn = document.getElementById('btn-survey-submit');
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('ready');
+
+            gameScore = 0;
+            nextScreen(1); 
+        }
+
+        function openFinalModal() {
+            document.getElementById('trickModal').style.display = 'flex';
+        }
+
+        function abortLeave() {
+            document.getElementById('trickModal').style.display = 'none';
+            alert('You selected No (Cancel). Forcing transaction reset back to Home Page!');
+            missClick(null, "Aborted by user."); 
+        }
+
+        function confirmLeave() {
+            document.getElementById('trickModal').style.display = 'none';
+            alert('🎉 IMPOSSIBLE! You broke through the 30s lock, scroll wall, 300-char text barrier, 450ms hyper target, slippery evasion, 35-continuous popups, the deceptive Stroop match, AND the time limits! You are a God of Web UI Deconstruction.');
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
